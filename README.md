@@ -1,36 +1,115 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LandingGen
 
-## Getting Started
+**AI-powered landing page generator that matches your brand and ships 5 conversion-ready variants in minutes.**
 
-First, run the development server:
+Live demo: [landing-page-generator-blush.vercel.app](https://landing-page-generator-blush.vercel.app)
+
+---
+
+## The Problem
+
+Every time a team ships a new feature, they need a landing page. The usual path is slow: a designer mocks something up, a developer builds it, and a copywriter writes the words — all while trying to match an existing brand that isn't documented anywhere. The result is either a page that ships weeks late, or one that looks nothing like the rest of the site.
+
+Freelancers and solo founders have it worse. They may not have a designer at all, and generic templates don't reflect their brand or speak to their specific audience.
+
+## How It Works
+
+LandingGen collapses that entire process into three steps:
+
+### 1. Scan your site
+Paste your domain. LandingGen uses a headless Playwright browser to visit your site, take a full-viewport screenshot, and scrape DOM metadata (fonts from Google Fonts link tags, favicon, page copy, meta descriptions). Claude then analyzes the screenshot pixel-by-pixel to extract your real brand colors — primary, secondary, accent, background, and text colors.
+
+### 2. Review your brand profile
+The extracted brand profile is shown to you before anything is generated. You can edit any field — colors, fonts, tone summary, company type — so the output is based on accurate data, not guesses.
+
+### 3. Get 5 distinct landing page variants
+Claude plans 5 structurally different page archetypes tailored to your company type (B2B SaaS, dev tool, e-commerce, etc.). Each archetype uses a different section order and a different persuasion strategy — one might lead with social proof, another with a technical code demo, another with a before/after comparison. All 5 are generated in parallel and rendered live as they complete.
+
+Every variant is a fully self-contained HTML file you can download and ship immediately.
+
+---
+
+## What Gets Generated
+
+Each landing page is assembled from typed sections:
+
+| Section | What it contains |
+|---|---|
+| `hero` | Headline, subheadline, primary and secondary CTAs |
+| `benefit-block` | 3–5 benefits with titles and descriptions |
+| `feature-list` | Named features with detail lines |
+| `comparison-table` | Before/after rows showing the transformation |
+| `code-snippet` | Syntax-highlighted code example with description |
+| `cta-strip` | Standalone call-to-action banner |
+| `testimonial` | Pull quotes with author name and role |
+| `problem-solution` | Two-column problem framing followed by the solution |
+
+The section order and which sections appear varies per variant. The copy is specific to your feature — no filler text.
+
+---
+
+## Tech Stack
+
+- **Next.js 16** — App Router, API routes
+- **Playwright** — headless browser for screenshot capture and DOM scraping
+- **Claude (claude-sonnet-4-6)** — brand extraction from screenshots, archetype planning, and copy generation
+- **Tailwind CSS 4** — utility styling
+- **TypeScript** — end to end
+
+---
+
+## Running Locally
+
+**Prerequisites:** Node 20+, an [Anthropic API key](https://console.anthropic.com)
+
+```bash
+git clone https://github.com/ishanbaruah/landing-page-generator
+cd landing-page-generator
+npm install
+npx playwright install chromium
+```
+
+Create `.env.local`:
+
+```
+ANTHROPIC_API_KEY=sk-ant-...
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploying
 
-## Learn More
+The app is already deployed to Vercel. To deploy your own instance:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+vercel
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Add `ANTHROPIC_API_KEY` as an environment variable in your Vercel project settings. Playwright's Chromium binary is installed automatically during the Vercel build.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Project Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/
+  api/
+    scrape/     # Playwright scrape + Claude visual brand extraction
+    plan/       # Claude plans 5 page archetypes
+    generate/   # Claude generates copy for one archetype
+  components/
+    BrandProfileEditor.tsx   # Editable brand review step
+    VariantCard.tsx          # Per-variant preview card
+    sections/
+      SectionRenderer.tsx    # Renders each section type to React + HTML
+  lib/
+    exportHtml.ts            # Serializes a variant to a self-contained HTML file
+  types.ts                   # Shared TypeScript types
+  page.tsx                   # Main UI and step state machine
+```
